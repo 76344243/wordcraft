@@ -1,0 +1,28 @@
+# Temporary (76344243/wordcraft): checks the PDF import's macOS text recognition on a Mac.
+name: OCR check
+on:
+  push:
+    branches: [ocr-check]
+permissions:
+  contents: read
+jobs:
+  ocr:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vision script on its own
+        run: |
+          sed -n '/pub(crate) const SCRIPT: &str = r#"/,/^"#;/p' crates/pdf/src/import/ocr.rs | sed '1s/.*r#"//; $d' > ocr.applescript
+          printf 'Sehr geehrte Damen und Herren,\n\ndies ist ein eingescannter Brief.\n' > t.txt
+          /usr/sbin/cupsfilter t.txt > t.pdf 2>/dev/null
+          sips -s format png -s dpiWidth 200 -s dpiHeight 200 t.pdf --out t.png
+          sw_vers
+          /usr/bin/osascript ocr.applescript "$PWD/t.png" | tee out.txt
+          grep -q "Damen und Herren" out.txt
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Import tests on macOS
+        run: cargo test -p wordcraft-engine --lib pdf_open -- --nocapture
+      - name: PDF import unit tests
+        run: cargo test -p wordcraft-pdf --lib import
