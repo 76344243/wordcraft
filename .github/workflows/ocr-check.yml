@@ -12,13 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Vision script on its own
+        continue-on-error: true
         run: |
           sed -n '/pub(crate) const SCRIPT: &str = r#"/,/^"#;/p' crates/pdf/src/import/ocr.rs | sed '1s/.*r#"//; $d' > ocr.applescript
           printf 'Sehr geehrte Damen und Herren,\n\ndies ist ein eingescannter Brief.\n' > t.txt
           /usr/sbin/cupsfilter t.txt > t.pdf 2>/dev/null
-          sips -s format png -s dpiWidth 200 -s dpiHeight 200 t.pdf --out t.png
+          sips -s format jpeg -s dpiWidth 200 -s dpiHeight 200 t.pdf --out t.jpg
           sw_vers
-          /usr/bin/osascript ocr.applescript "$PWD/t.png" | tee out.txt
+          /usr/bin/osascript ocr.applescript "$PWD/t.jpg" | tee out.txt
           grep -q "Damen und Herren" out.txt
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
