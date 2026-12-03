@@ -13,19 +13,23 @@ wordcraft-doc = { workspace = true }
 wordcraft-geom = { workspace = true, features = ["image"] }
 wordcraft-fonts = { workspace = true }
 wordcraft-layout = { workspace = true }
-craft-metafile = { workspace = true }
+# Fork patch (76344243/wordcraft, pdf-open): `write` makes EMF pictures of a PDF's drawings.
+craft-metafile = { workspace = true, features = ["write"] }
 craft-pdf = { workspace = true }
 kurbo = { workspace = true }
 image = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
 chrono = { workspace = true }
+# Fork patch (76344243/wordcraft, pdf-open): reading PDFs as documents (`import`), with the
+# craft-libs copy of hayro the workspace patches in; `png` encodes decoded pictures and scans.
+hayro-syntax = "0.7.2"
+hayro-interpret = { version = "0.7.0", default-features = false, features = ["embed-fonts", "embed-cmaps"] }
+png = "0.18"
 
 [target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 # The browser clock (`SystemTime::now()` panics on wasm32-unknown-unknown).
 js-sys = "0.3"
 
 [dev-dependencies]
-hayro-syntax = "0.7.2"
-hayro-interpret = { version = "0.7.0", default-features = false, features = ["embed-fonts"] }
 hayro-cmap = "0.1"

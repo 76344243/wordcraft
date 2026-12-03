@@ -18,6 +18,8 @@ pub mod keymap;
 pub(crate) mod locale;
 pub mod math_gallery;
 pub mod packs;
+// Fork patch (76344243/wordcraft, pdf-open): PDF as a document format.
+pub mod pdf_open;
 pub(crate) mod prefs;
 pub mod print;
 pub mod recovery;
