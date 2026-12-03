@@ -258,6 +258,8 @@ fn open(s: &mut Session, v: &Value) -> CmdResult {
     let password = p::str(v, "password");
     // An empty file opens as a new blank document that saves back to it (#1384).
     let (doc, encrypted) = read_document(s, path, v)?;
+    // Fork patch (76344243/wordcraft, pdf-open): what reading a PDF did (scanned pages).
+    let pdf = crate::pdf_open::take_report();
     match s.used_because() {
         None => s.set_document(doc),
         Some(why) => {
@@ -277,9 +279,11 @@ fn open(s: &mut Session, v: &Value) -> CmdResult {
     if encrypted {
         s.password = password.map(crate::io::Password::new);
     }
-    Ok(
-        json!({"path": path, "paragraphs": s.doc.paragraph_count(), "words": s.doc.word_count(), "encrypted": encrypted, "alreadyOpen": false, "id": s.document_id()}),
-    )
+    let mut result = json!({"path": path, "paragraphs": s.doc.paragraph_count(), "words": s.doc.word_count(), "encrypted": encrypted, "alreadyOpen": false, "id": s.document_id()});
+    if let Some(report) = pdf {
+        result["pdf"] = report;
+    }
+    Ok(result)
 }
 
 /// A Markdown file's own text as `file.open` finds it: the bytes the caller hands over (base64 in
@@ -426,6 +430,13 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
             return Err(CmdError::Params(format!("`format` is \"{FORMAT_WORD_2003}\" or \"{FORMAT_FLAT_OPC}\", and only for an .xml file")));
         }
     }
+    // Fork patch (76344243/wordcraft, pdf-open): the first save over the PDF the document was
+    // opened from keeps the original beside it.
+    let original_kept = if ext == "pdf" && s.path.as_deref() == Some(path.as_path()) {
+        crate::pdf_open::keep_original(&path).map_err(CmdError::Failed)?
+    } else {
+        None
+    };
     // Undone below if the write fails: a failed save (no permission, disk full, a bad path)
     // must not leave the document's own save stamps — zoom, modified/created, author, revision —
     // changed, or a later save would persist them for a write that never actually happened.
@@ -460,7 +471,11 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
         // What the file holds now.
         s.md_file = super::md_source::FileText::saved(exact.filter(|_| super::md_source::is_markdown_file(&path)));
     }
-    Ok(json!({"saved": true, "path": path.to_string_lossy(), "encrypted": encrypted, "rewritten": rewritten}))
+    let mut result = json!({"saved": true, "path": path.to_string_lossy(), "encrypted": encrypted, "rewritten": rewritten});
+    if let Some(kept) = original_kept {
+        result["originalKept"] = json!(kept.to_string_lossy());
+    }
+    Ok(result)
 }
 
 /// Does `path` hold a Word 2003 XML Document already (so a plain save keeps that format)?

@@ -288,6 +288,11 @@ impl WordApp {
         {
             self.status_long(tl!("Saved. Edits in the formatted view meant writing the Markdown out again, so its own layout wasn't kept."));
         }
+        // Fork patch (76344243/wordcraft, pdf-open): what opening a PDF did, and the original kept
+        // by the first save over it.
+        if let Ok(v) = &r {
+            crate::pdf_notice::after(self, id, v);
+        }
         // A renamed file is the same file: AutoSave keeps covering it, and Recent drops the old name.
         if r.is_ok()
             && id == "file.rename"

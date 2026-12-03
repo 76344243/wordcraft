@@ -23,6 +23,8 @@
 #![forbid(unsafe_code)]
 
 pub mod imposition;
+// Fork patch (76344243/wordcraft, pdf-open): a PDF opened as a document.
+pub mod import;
 
 use std::collections::{HashMap, HashSet};
 use std::num::NonZeroU16;
