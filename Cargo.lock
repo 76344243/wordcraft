@@ -9367,6 +9367,7 @@ dependencies = [
  "js-sys",
  "kurbo",
  "log",
+ "png 0.18.1",
  "thiserror 2.0.21",
  "wordcraft-doc",
  "wordcraft-fonts",

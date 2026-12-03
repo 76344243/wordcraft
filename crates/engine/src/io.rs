@@ -28,6 +28,8 @@ pub const OPEN_EXTS: &[&str] = &[
     "latex",
     "ltx",
     "xml",
+    // Fork patch (76344243/wordcraft, pdf-open).
+    "pdf",
     "wcraft.json",
     "json",
 ];
@@ -433,6 +435,9 @@ fn open_by_content(
     } else if matches!(ext, "doc" | "dot" | "docx" | "docm" | "dotx" | "dotm" | "rtf") && wordcraft_formats::mht::is_mht(bytes) {
         let opened = crate::io_ext::open("mht", bytes, page).unwrap_or_else(|| Err(format!("{name}: can't open web archives")));
         (opened?, false)
+    } else if wordcraft_pdf::import::is_pdf(bytes) {
+        // Fork patch (76344243/wordcraft, pdf-open): a PDF under another name.
+        (crate::pdf_open::open(bytes)?, false)
     } else if wordcraft_formats::txt::is_text(bytes) {
         (wordcraft_formats::txt::import_on(bytes, page), false)
     } else if ext.is_empty() {

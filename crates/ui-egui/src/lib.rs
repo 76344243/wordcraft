@@ -58,7 +58,9 @@ pub mod options;
 /// The window identity of the channel this build runs as (stable or Nightly).
 pub mod os_window;
 pub mod panes;
+// Fork patch (76344243/wordcraft, pdf-open): what opening and saving a PDF tells the user.
 pub mod paste_picture;
+mod pdf_notice;
 pub mod prefs;
 pub mod previews;
 pub mod print_page;

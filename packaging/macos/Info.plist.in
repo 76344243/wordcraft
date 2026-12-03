@@ -103,6 +103,19 @@
         <string>public.plain-text</string>
       </array>
     </dict>
+    <!-- Fork patch (76344243/wordcraft, pdf-open): PDFs open as editable documents. -->
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>PDF Document</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>com.adobe.pdf</string>
+      </array>
+    </dict>
   </array>
 </dict>
 </plist>
