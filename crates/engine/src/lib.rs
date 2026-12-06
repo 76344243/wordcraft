@@ -16,6 +16,7 @@ pub mod io;
 mod io_ext;
 pub mod keymap;
 pub(crate) mod locale;
+pub mod malloc_tuning;
 pub mod math_gallery;
 pub mod packs;
 // Fork patch (76344243/wordcraft, pdf-open): PDF as a document format.
@@ -85,6 +86,8 @@ pub enum CmdError {
     Params(String),
     #[error("not available: {0}")]
     Disabled(String),
+    #[error("the clipboard is empty")]
+    ClipboardEmpty,
     #[error("{0}")]
     Failed(String),
 }
